@@ -2530,24 +2530,28 @@ void EditorPropertyTransform2D::_set_read_only(bool p_read_only) {
 
 void EditorPropertyTransform2D::_value_changed(double val, const String &p_name) {
 	Transform2D p;
+	bool invert_y = EDITOR_GET("interface/inspector/invert_y_axis");
 	p[0][0] = spin[0]->get_value();
 	p[1][0] = spin[1]->get_value();
 	p[2][0] = spin[2]->get_value();
 	p[0][1] = spin[3]->get_value();
 	p[1][1] = spin[4]->get_value();
-	p[2][1] = spin[5]->get_value();
+	// Invert Y origin (spin[5] = p[2][1]) if setting is enabled
+	p[2][1] = invert_y ? -spin[5]->get_value() : spin[5]->get_value();
 
 	emit_changed(get_edited_property(), p, p_name);
 }
 
 void EditorPropertyTransform2D::update_property() {
 	Transform2D val = get_edited_property_value();
+	bool invert_y = EDITOR_GET("interface/inspector/invert_y_axis");
 	spin[0]->set_value_no_signal(val[0][0]);
 	spin[1]->set_value_no_signal(val[1][0]);
 	spin[2]->set_value_no_signal(val[2][0]);
 	spin[3]->set_value_no_signal(val[0][1]);
 	spin[4]->set_value_no_signal(val[1][1]);
-	spin[5]->set_value_no_signal(val[2][1]);
+	// Invert Y origin (val[2][1]) if setting is enabled
+	spin[5]->set_value_no_signal(invert_y ? -val[2][1] : val[2][1]);
 }
 
 void EditorPropertyTransform2D::_notification(int p_what) {
@@ -2695,6 +2699,7 @@ void EditorPropertyTransform3D::_set_read_only(bool p_read_only) {
 
 void EditorPropertyTransform3D::_value_changed(double val, const String &p_name) {
 	Transform3D p;
+	bool invert_y = EDITOR_GET("interface/inspector/invert_y_axis");
 	p.basis[0][0] = spin[0]->get_value();
 	p.basis[0][1] = spin[1]->get_value();
 	p.basis[0][2] = spin[2]->get_value();
@@ -2702,7 +2707,8 @@ void EditorPropertyTransform3D::_value_changed(double val, const String &p_name)
 	p.basis[1][0] = spin[4]->get_value();
 	p.basis[1][1] = spin[5]->get_value();
 	p.basis[1][2] = spin[6]->get_value();
-	p.origin[1] = spin[7]->get_value();
+	// Invert Y origin (spin[7] = p.origin[1]) if setting is enabled
+	p.origin[1] = invert_y ? -spin[7]->get_value() : spin[7]->get_value();
 	p.basis[2][0] = spin[8]->get_value();
 	p.basis[2][1] = spin[9]->get_value();
 	p.basis[2][2] = spin[10]->get_value();
@@ -2716,6 +2722,7 @@ void EditorPropertyTransform3D::update_property() {
 }
 
 void EditorPropertyTransform3D::update_using_transform(Transform3D p_transform) {
+	bool invert_y = EDITOR_GET("interface/inspector/invert_y_axis");
 	spin[0]->set_value_no_signal(p_transform.basis[0][0]);
 	spin[1]->set_value_no_signal(p_transform.basis[0][1]);
 	spin[2]->set_value_no_signal(p_transform.basis[0][2]);
@@ -2723,7 +2730,8 @@ void EditorPropertyTransform3D::update_using_transform(Transform3D p_transform) 
 	spin[4]->set_value_no_signal(p_transform.basis[1][0]);
 	spin[5]->set_value_no_signal(p_transform.basis[1][1]);
 	spin[6]->set_value_no_signal(p_transform.basis[1][2]);
-	spin[7]->set_value_no_signal(p_transform.origin[1]);
+	// Invert Y origin (p_transform.origin[1]) if setting is enabled
+	spin[7]->set_value_no_signal(invert_y ? -p_transform.origin[1] : p_transform.origin[1]);
 	spin[8]->set_value_no_signal(p_transform.basis[2][0]);
 	spin[9]->set_value_no_signal(p_transform.basis[2][1]);
 	spin[10]->set_value_no_signal(p_transform.basis[2][2]);

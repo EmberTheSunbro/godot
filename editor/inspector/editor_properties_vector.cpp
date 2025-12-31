@@ -72,11 +72,17 @@ void EditorPropertyVectorN::_value_changed(double val, const String &p_name) {
 	Callable::CallError cerror;
 	Variant::construct(vector_type, v, nullptr, 0, cerror);
 
+	bool invert_y = EDITOR_GET("interface/inspector/invert_y_axis");
 	for (int i = 0; i < component_count; i++) {
+		double value = spin_sliders[i]->get_value();
+		// Invert Y axis (index 1) if setting is enabled
+		if (invert_y && i == 1) {
+			value = -value;
+		}
 		if (radians_as_degrees) {
-			v.set(i, Math::deg_to_rad(spin_sliders[i]->get_value()));
+			v.set(i, Math::deg_to_rad(value));
 		} else {
-			v.set(i, spin_sliders[i]->get_value());
+			v.set(i, value);
 		}
 	}
 	emit_changed(get_edited_property(), v, linked->is_pressed() ? "" : p_name);
@@ -84,12 +90,17 @@ void EditorPropertyVectorN::_value_changed(double val, const String &p_name) {
 
 void EditorPropertyVectorN::update_property() {
 	Variant val = get_edited_property_value();
+	bool invert_y = EDITOR_GET("interface/inspector/invert_y_axis");
 	for (int i = 0; i < component_count; i++) {
+		double value = val.get(i);
 		if (radians_as_degrees) {
-			spin_sliders[i]->set_value_no_signal(Math::rad_to_deg((real_t)val.get(i)));
-		} else {
-			spin_sliders[i]->set_value_no_signal(val.get(i));
+			value = Math::rad_to_deg(value);
 		}
+		// Invert Y axis (index 1) if setting is enabled
+		if (invert_y && i == 1) {
+			value = -value;
+		}
+		spin_sliders[i]->set_value_no_signal(value);
 	}
 
 	if (!is_grabbed) {
